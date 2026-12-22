@@ -1,0 +1,149 @@
+/* Neon Tang Grand Prix — palette V2-05: HERO #FFF5E4, JADE #00F5D4,
+   MID #1D2D44, GROUND #0B0F19, ACCENT #E63946. */
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; height: 100%; overflow: hidden; background: #0B0F19;
+  font-family: system-ui, "Noto Sans TC", "PingFang TC", sans-serif;
+  color: #FFF5E4; -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+#game { position: fixed; inset: 0; display: block; touch-action: none; }
+#status {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap;
+}
+.hidden { display: none !important; }
+
+#topButtons {
+  position: fixed; top: max(10px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+  display: flex; gap: 8px; z-index: 40;
+}
+.iconBtn {
+  width: 46px; height: 46px; border-radius: 14px; cursor: pointer;
+  background: rgba(11, 15, 25, 0.66); color: #FFF5E4;
+  border: 1.5px solid rgba(0, 245, 212, 0.55);
+  font-size: 19px; font-weight: 800; line-height: 1;
+  backdrop-filter: blur(4px);
+}
+.iconBtn:hover, .iconBtn:focus-visible { border-color: #00F5D4; color: #00F5D4; }
+.iconBtn.muted { opacity: 0.45; text-decoration: line-through; }
+
+.overlay {
+  position: fixed; inset: 0; z-index: 30;
+  display: flex; align-items: center; justify-content: center;
+  padding: 18px; overflow-y: auto;
+}
+#titleScreen {
+  background: #0B0F19 url("./assets/title.webp") center / cover no-repeat;
+  align-items: flex-end; justify-content: flex-start;
+}
+.titleShade {
+  position: absolute; inset: 0;
+  background: linear-gradient(180deg, rgba(11,15,25,0.12) 40%, rgba(11,15,25,0.88) 88%),
+              linear-gradient(90deg, rgba(11,15,25,0.55), rgba(11,15,25,0) 60%);
+}
+.titleCard { position: relative; max-width: 640px; padding: 8px 6px 26px; }
+.kicker {
+  margin: 0 0 4px; letter-spacing: 0.32em; font-weight: 800;
+  color: #00F5D4; font-size: clamp(12px, 2vw, 15px);
+  text-shadow: 0 0 14px rgba(0, 245, 212, 0.8);
+}
+h1 {
+  margin: 0; font-size: clamp(40px, 8.5vw, 76px); line-height: 1.04;
+  font-weight: 900; letter-spacing: 0.02em;
+  text-shadow: 0 3px 0 #A41623, 0 6px 26px rgba(0, 0, 0, 0.85);
+}
+.subtitle {
+  margin: 2px 0 8px; font-size: clamp(15px, 3.2vw, 26px); font-weight: 900;
+  letter-spacing: 0.24em; color: #FFD166;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.9);
+}
+.tagline { margin: 0 0 16px; font-size: clamp(14px, 2.4vw, 18px); font-weight: 700; text-shadow: 0 2px 10px #000; }
+.titleActions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.bigBtn {
+  min-height: 54px; padding: 12px 26px; border: 0; border-radius: 16px;
+  background: linear-gradient(180deg, #F2542D, #E63946 55%, #A41623);
+  color: #FFF5E4; font-size: clamp(16px, 2.6vw, 20px); font-weight: 900;
+  cursor: pointer; box-shadow: 0 6px 22px rgba(230, 57, 70, 0.5), inset 0 1px 0 rgba(255,245,228,0.5);
+}
+.bigBtn:hover, .bigBtn:focus-visible { filter: brightness(1.12); transform: translateY(-1px); }
+.ghostBtn {
+  min-height: 54px; padding: 12px 18px; border-radius: 16px; cursor: pointer;
+  background: rgba(11, 15, 25, 0.72); color: #FFF5E4;
+  border: 1.5px solid rgba(0, 245, 212, 0.65);
+  font-size: clamp(14px, 2.2vw, 16px); font-weight: 800;
+}
+.ghostBtn:hover, .ghostBtn:focus-visible { color: #00F5D4; border-color: #00F5D4; }
+.bestLine { margin: 12px 0 0; color: #FFD166; font-weight: 800; min-height: 20px; text-shadow: 0 2px 8px #000; }
+.controlsLine { margin: 4px 0 0; color: rgba(255, 245, 228, 0.85); font-size: 13.5px; font-weight: 600; text-shadow: 0 2px 8px #000; }
+
+.panel {
+  position: relative; width: min(760px, 100%); max-height: 94dvh; overflow-y: auto;
+  background: rgba(13, 20, 38, 0.94); border: 1.5px solid rgba(0, 245, 212, 0.5);
+  border-radius: 22px; padding: clamp(18px, 4vw, 34px);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+}
+.panel.small { width: min(380px, 100%); text-align: center; }
+.panel.small .bigBtn, .panel.small .ghostBtn { display: block; width: 100%; margin: 10px 0; }
+.panel h2 { margin: 0 0 14px; font-size: clamp(26px, 5vw, 38px); font-weight: 900; }
+.howGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 26px; margin-bottom: 18px; }
+.howGrid h3 { margin: 10px 0 4px; color: #00F5D4; font-size: 16.5px; }
+.howGrid p { margin: 0; line-height: 1.55; font-size: 14.5px; color: rgba(255, 245, 228, 0.92); }
+
+.podiumStats { margin: 0 0 12px; font-weight: 800; color: #FFD166; font-size: 16px; }
+.standings { list-style: none; margin: 0 0 20px; padding: 0; counter-reset: place; }
+.standings li {
+  display: flex; align-items: center; gap: 12px;
+  padding: 8px 12px; margin: 5px 0; border-radius: 12px;
+  background: rgba(29, 45, 68, 0.75); font-weight: 800; font-size: 16px;
+}
+.standings li.you { background: rgba(230, 57, 70, 0.32); outline: 1.5px solid #E63946; }
+.standings .place { width: 44px; color: #FFD166; font-size: 19px; }
+.standings .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,245,228,0.8); flex: none; }
+.standings .who { flex: 1; }
+.standings .when { font-family: ui-monospace, monospace; color: rgba(255,245,228,0.85); }
+
+#touchControls {
+  position: fixed; left: 0; right: 0; z-index: 25;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  display: none; justify-content: space-between; align-items: flex-end;
+  padding: 0 max(14px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+body.touch #touchControls.racing { display: flex; }
+.touchLeft, .touchRight { display: flex; gap: 12px; align-items: flex-end; }
+#touchControls button {
+  pointer-events: auto; width: 66px; height: 66px; min-width: 44px; min-height: 44px;
+  border-radius: 50%; border: 2px solid rgba(0, 245, 212, 0.65);
+  background: rgba(11, 15, 25, 0.58); color: #FFF5E4;
+  font-size: 24px; font-weight: 900; touch-action: none;
+  backdrop-filter: blur(3px);
+}
+#touchControls button.held { background: rgba(0, 245, 212, 0.4); }
+#touchControls .gasBtn {
+  width: 82px; height: 82px; font-size: 30px;
+  border-color: rgba(230, 57, 70, 0.85); background: rgba(230, 57, 70, 0.42);
+}
+
+@media (max-width: 640px) {
+  .howGrid { grid-template-columns: 1fr; }
+  #titleScreen { align-items: flex-end; }
+  .titleCard { padding-bottom: 14px; }
+  #touchControls { padding: 0 10px; }
+  .touchLeft { gap: 10px; }
+  .touchRight {
+    display: grid; grid-template-columns: 58px 58px; gap: 10px;
+  }
+  #touchControls button { width: 58px; height: 58px; font-size: 21px; }
+  #touchControls .gasBtn { width: 58px; height: 58px; font-size: 24px; }
+}
+@media (max-height: 500px) {
+  .overlay { align-items: flex-start; }
+  #titleScreen { align-items: flex-end; }
+  h1 { font-size: clamp(30px, 7vh, 46px); }
+  .tagline { margin-bottom: 8px; }
+  .bigBtn, .ghostBtn { min-height: 46px; padding: 8px 18px; }
+  #touchControls button { width: 58px; height: 58px; }
+  #touchControls .gasBtn { width: 70px; height: 70px; }
+}

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>霓虹唐城大獎賽 NEON TANG GRAND PRIX</title>
+<meta name="description" content="Rain-night kart racing through a neon Tang-dynasty street: drift-charge boosts, item boxes, 7 rivals, 3 laps.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B0F19'/%3E%3Ccircle cx='32' cy='32' r='17' fill='none' stroke='%2300F5D4' stroke-width='5'/%3E%3Cpath d='M20 40a14 14 0 0 1 22-16' fill='none' stroke='%23E63946' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="game" aria-label="Neon Tang Grand Prix kart racing game"></canvas>
+<p id="status" role="status" aria-live="polite"></p>
+
+<div id="topButtons">
+  <button id="muteBtn" class="iconBtn" type="button" aria-label="Mute 音效開關">♪</button>
+  <button id="helpBtn" class="iconBtn" type="button" aria-label="Help 玩法說明">?</button>
+  <button id="pauseBtn" class="iconBtn" type="button" aria-label="Pause 暫停">❚❚</button>
+</div>
+
+<section id="titleScreen" class="overlay">
+  <div class="titleShade"></div>
+  <div class="titleCard">
+    <p class="kicker">雨夜霓虹 · 唐城街道賽</p>
+    <h1>霓虹唐城大獎賽</h1>
+    <p class="subtitle">NEON TANG GRAND PRIX</p>
+    <p class="tagline" data-zh="鯊魚車手駕紅卡丁，漂移蓄力、搶道具箱，3 圈衝過牌坊終點！"
+       data-en="Race the shark kart through lantern streets — drift, boost, grab item boxes, 3 laps to the arch!"></p>
+    <div class="titleActions">
+      <button id="startBtn" class="bigBtn" type="button">🏁 開始比賽 START</button>
+      <button id="howBtn" class="ghostBtn" type="button">玩法手冊 HOW TO PLAY</button>
+      <button id="langBtn" class="ghostBtn" type="button">EN / 中文</button>
+    </div>
+    <p class="bestLine" id="bestLine"></p>
+    <p class="controlsLine">WASD / 方向鍵駕駛 · Shift 漂移 · E 道具 · P 暫停 · 手機觸控鈕</p>
+  </div>
+</section>
+
+<section id="howScreen" class="overlay hidden">
+  <div class="panel">
+    <h2 data-zh="玩法手冊" data-en="How to Play"></h2>
+    <div class="howGrid">
+      <div><h3 data-zh="目標" data-en="Goal"></h3>
+        <p data-zh="8 台卡丁同場競技，跑完 3 圈，先衝過牌坊終點者勝。名次與圈數即時顯示，右上小地圖看全場位置。"
+           data-en="8 karts, 3 laps, first across the arch finish wins. Position, lap counter and minimap update live."></p></div>
+      <div><h3 data-zh="駕駛" data-en="Driving"></h3>
+        <p data-zh="W/↑ 油門、S/↓ 煞車倒車、A D/← → 轉向。滑鼠按住畫面左右也可轉向，中間加速。手機用觸控鈕。"
+           data-en="W/Up gas, S/Down brake & reverse, A D / arrows steer. Hold mouse left/right to steer, centre for gas. Touch buttons on phones."></p></div>
+      <div><h3 data-zh="漂移蓄力" data-en="Drift Boost"></h3>
+        <p data-zh="高速轉向時按住 Shift/空白漂移，火花由藍→翡翠→金三段蓄力，放開噴射加速。急彎先煞車，濕地段抓地低。"
+           data-en="Hold Shift/Space while steering at speed: sparks charge blue, jade, gold. Release for a boost. Brake for hairpins; the wet market is slippery."></p></div>
+      <div><h3 data-zh="道具箱" data-en="Item Boxes"></h3>
+        <p data-zh="撞上發光 ? 箱取得道具，按 E 使用：⚡加速、🍌香蕉皮（讓後車打滑轉圈）、🛡護盾（擋一次命中）。落後時更容易拿到加速，逆轉就靠它。"
+           data-en="Hit glowing ? boxes, press E: boost, banana peel (spins rivals once), shield (blocks one hit). Trailing racers draw more boosts — comebacks live here."></p></div>
+      <div><h3 data-zh="賽道" data-en="The Track"></h3>
+        <p data-zh="起步直線→燈籠彎→牌坊急彎→寶塔下坡→濕地市集→石獅髮夾彎→終點衝刺。撞牆減速不卡死，出界按 R 重置回賽道。"
+           data-en="Grid straight, lantern bends, arch hairpin, pagoda descent, wet market, lion hairpin, finish sprint. Walls slow you, never trap you; R resets to the road."></p></div>
+      <div><h3 data-zh="其他" data-en="More"></h3>
+        <p data-zh="P/Esc 暫停、M 靜音、H 手冊。最佳圈速會保存在本機。祝衝線第一！"
+           data-en="P/Esc pause, M mute, H manual. Your best lap is saved locally. Cross first!"></p></div>
+    </div>
+    <button id="howCloseBtn" class="bigBtn" type="button">知道了 GOT IT</button>
+  </div>
+</section>
+
+<section id="pauseScreen" class="overlay hidden">
+  <div class="panel small">
+    <h2 data-zh="暫停" data-en="Paused"></h2>
+    <button id="resumeBtn" class="bigBtn" type="button">繼續 RESUME</button>
+    <button id="restartBtn" class="ghostBtn" type="button">重新開始 RESTART</button>
+    <button id="quitBtn" class="ghostBtn" type="button">回標題 TITLE</button>
+  </div>
+</section>
+
+<section id="podiumScreen" class="overlay hidden">
+  <div class="panel">
+    <p class="kicker" id="podiumKicker">完賽 FINISH</p>
+    <h2 id="podiumTitle">🏆 冠軍!</h2>
+    <p id="podiumStats" class="podiumStats"></p>
+    <ol id="standings" class="standings"></ol>
+    <div class="titleActions">
+      <button id="againBtn" class="bigBtn" type="button">再來一場 RACE AGAIN</button>
+      <button id="podiumTitleBtn" class="ghostBtn" type="button">回標題 TITLE</button>
+    </div>
+  </div>
+</section>
+
+<nav id="touchControls" aria-label="Touch controls">
+  <div class="touchLeft">
+    <button type="button" data-action="left" aria-label="Left 左轉">◀</button>
+    <button type="button" data-action="right" aria-label="Right 右轉">▶</button>
+  </div>
+  <div class="touchRight">
+    <button type="button" data-action="item" aria-label="Item 道具">🎁</button>
+    <button type="button" data-action="drift" aria-label="Drift 漂移">💨</button>
+    <button type="button" data-action="brake" aria-label="Brake 煞車">▼</button>
+    <button type="button" data-action="gas" class="gasBtn" aria-label="Gas 油門">▲</button>
+  </div>
+</nav>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
