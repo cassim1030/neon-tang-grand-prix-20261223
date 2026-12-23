@@ -21,18 +21,19 @@
 <section id="titleScreen" class="overlay">
   <div class="titleShade"></div>
   <div class="titleCard">
-    <p class="kicker">雨夜霓虹 · 唐城街道賽</p>
-    <h1>霓虹唐城大獎賽</h1>
-    <p class="subtitle">NEON TANG GRAND PRIX</p>
+    <p class="kicker" data-zh="雨夜霓虹 · 唐城街道賽" data-en="RAIN-NIGHT NEON · TANG STREET RACE"></p>
+    <h1 data-zh="霓虹唐城大獎賽" data-en="Neon Tang Grand Prix"></h1>
+    <p class="subtitle" data-zh="NEON TANG GRAND PRIX" data-en="DRIFT · BOOST · 3 LAPS"></p>
     <p class="tagline" data-zh="鯊魚車手駕紅卡丁，漂移蓄力、搶道具箱，3 圈衝過牌坊終點！"
        data-en="Race the shark kart through lantern streets — drift, boost, grab item boxes, 3 laps to the arch!"></p>
     <div class="titleActions">
-      <button id="startBtn" class="bigBtn" type="button">🏁 開始比賽 START</button>
-      <button id="howBtn" class="ghostBtn" type="button">玩法手冊 HOW TO PLAY</button>
+      <button id="startBtn" class="bigBtn" type="button" data-zh="🏁 開始比賽 START" data-en="🏁 START RACE"></button>
+      <button id="howBtn" class="ghostBtn" type="button" data-zh="玩法手冊 HOW TO PLAY" data-en="HOW TO PLAY"></button>
       <button id="langBtn" class="ghostBtn" type="button">EN / 中文</button>
     </div>
     <p class="bestLine" id="bestLine"></p>
-    <p class="controlsLine">WASD / 方向鍵駕駛 · Shift 漂移 · E 道具 · P 暫停 · 手機觸控鈕</p>
+    <p class="controlsLine" data-zh="WASD / 方向鍵駕駛 · Shift 漂移 · E 道具 · P 暫停 · 手機觸控鈕"
+       data-en="WASD / Arrows drive · Shift drift · E item · P pause · Touch buttons on phones"></p>
   </div>
 </section>
 
@@ -59,16 +60,16 @@
         <p data-zh="P/Esc 暫停、M 靜音、H 手冊。最佳圈速會保存在本機。祝衝線第一！"
            data-en="P/Esc pause, M mute, H manual. Your best lap is saved locally. Cross first!"></p></div>
     </div>
-    <button id="howCloseBtn" class="bigBtn" type="button">知道了 GOT IT</button>
+    <button id="howCloseBtn" class="bigBtn" type="button" data-zh="知道了 GOT IT" data-en="GOT IT"></button>
   </div>
 </section>
 
 <section id="pauseScreen" class="overlay hidden">
   <div class="panel small">
     <h2 data-zh="暫停" data-en="Paused"></h2>
-    <button id="resumeBtn" class="bigBtn" type="button">繼續 RESUME</button>
-    <button id="restartBtn" class="ghostBtn" type="button">重新開始 RESTART</button>
-    <button id="quitBtn" class="ghostBtn" type="button">回標題 TITLE</button>
+    <button id="resumeBtn" class="bigBtn" type="button" data-zh="繼續 RESUME" data-en="RESUME"></button>
+    <button id="restartBtn" class="ghostBtn" type="button" data-zh="重新開始 RESTART" data-en="RESTART"></button>
+    <button id="quitBtn" class="ghostBtn" type="button" data-zh="回標題 TITLE" data-en="TITLE"></button>
   </div>
 </section>
 
@@ -78,9 +79,9 @@
     <h2 id="podiumTitle">🏆 冠軍!</h2>
     <p id="podiumStats" class="podiumStats"></p>
     <ol id="standings" class="standings"></ol>
-    <div class="titleActions">
-      <button id="againBtn" class="bigBtn" type="button">再來一場 RACE AGAIN</button>
-      <button id="podiumTitleBtn" class="ghostBtn" type="button">回標題 TITLE</button>
+    <div class="titleActions podiumActions">
+      <button id="againBtn" class="bigBtn" type="button" data-zh="再來一場 RACE AGAIN" data-en="RACE AGAIN"></button>
+      <button id="podiumTitleBtn" class="ghostBtn" type="button" data-zh="回標題 TITLE" data-en="TITLE"></button>
     </div>
   </div>
 </section>

@@ -34,6 +34,9 @@ html, body {
   display: flex; align-items: center; justify-content: center;
   padding: 18px; overflow-y: auto;
 }
+/* Manual sits above the pause overlay: H mid-race pauses first,
+   then opens the manual over it (its close button must be clickable). */
+#howScreen { z-index: 35; }
 #titleScreen {
   background: #0B0F19 url("./assets/title.webp") center / cover no-repeat;
   align-items: flex-end; justify-content: flex-start;
@@ -103,6 +106,15 @@ h1 {
 .standings .dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(255,245,228,0.8); flex: none; }
 .standings .who { flex: 1; }
 .standings .when { font-family: ui-monospace, monospace; color: rgba(255,245,228,0.85); }
+/* Podium: standings scroll inside the panel, action buttons stay
+   pinned at the panel foot so RACE AGAIN / TITLE are reachable
+   without scrolling even at 800x600 and 844x390 landscape. */
+#podiumScreen .panel { display: flex; flex-direction: column; overflow: hidden; }
+#podiumScreen .standings { overflow-y: auto; min-height: 0; margin-bottom: 14px; }
+.podiumActions {
+  position: sticky; bottom: 0; flex: none; padding-top: 6px;
+  background: rgba(13, 20, 38, 0.94);
+}
 
 #touchControls {
   position: fixed; left: 0; right: 0; z-index: 25;
@@ -137,6 +149,16 @@ body.touch #touchControls.racing { display: flex; }
   }
   #touchControls button { width: 58px; height: 58px; font-size: 21px; }
   #touchControls .gasBtn { width: 58px; height: 58px; font-size: 24px; }
+}
+@media (max-height: 700px) {
+  /* Short windows (800x600, landscape phones): compact podium rows
+     so the whole standings + buttons fit without panel scrolling. */
+  .panel { padding: 16px 20px; }
+  .panel h2 { font-size: 26px; margin-bottom: 8px; }
+  .podiumStats { font-size: 14px; margin-bottom: 8px; }
+  .standings li { padding: 5px 10px; margin: 3px 0; font-size: 14px; }
+  .standings .place { font-size: 16px; }
+  .standings .dot { width: 14px; height: 14px; }
 }
 @media (max-height: 500px) {
   .overlay { align-items: flex-start; }

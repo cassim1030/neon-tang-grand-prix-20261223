@@ -23,6 +23,7 @@ export function createRace(seed = 20261223) {
     // Starting grid: two columns behind the line, player last (8th)
     // so the whole field, arch and item row read in the cover shot.
     total: -SEG_LEN * 2 - Math.floor(i / 2) * SEG_LEN * 6 - (i % 2) * SEG_LEN * 1.6,
+    prevTotal: 0, // set below; swept hazard checks read prevTotal->total
     x: i % 2 === 0 ? -0.42 : 0.42,
     speed: 0, steerVis: 0, drift: 0, driftCharge: 0, driftTier: 0,
     boostTime: 0, shieldTime: 0, spinTime: 0, invulnTime: 0,
@@ -34,6 +35,7 @@ export function createRace(seed = 20261223) {
   // Player starts 8th but centred for a clean third-person frame.
   racers[0].x = 0;
   racers[0].total = -SEG_LEN * 23.5;
+  for (const r of racers) r.prevTotal = r.total;
   return {
     track, racers, player: racers[0], rng,
     state: 'countdown', countTime: 3.6, time: 0,
@@ -144,8 +146,14 @@ export function stepRace(race, input, dt) {
   const steer = (input.right ? 1 : 0) - (input.left ? 1 : 0);
   p.steerVis += (steer - p.steerVis) * Math.min(1, dt * 10);
 
-  if (input.reset && Math.abs(p.speed) < MAX_SPEED * 0.2) {
+  // R resets any time while racing (countdown/finish never reach
+  // here): reversing or off-track at speed is exactly when a player
+  // needs the escape, so there is no speed gate. A short cooldown
+  // stops a held key from machine-gunning resets.
+  if (input.reset && race.time - (p.lastResetAt ?? -9) > 0.6) {
+    p.lastResetAt = race.time;
     p.x = 0; p.speed = MAX_SPEED * 0.18; p.resets++;
+    p.drift = 0; p.driftCharge = 0; p.driftTier = 0;
     emit(race, 'reset', { racer: p });
   }
 
@@ -198,6 +206,7 @@ export function stepRace(race, input, dt) {
   }
   p.speed = clamp(p.speed, -MAX_SPEED * 0.22, topSpeed);
   if (!input.gas && !input.brake && Math.abs(p.speed) < 60) p.speed = 0;
+  p.prevTotal = p.total;
   p.total += p.speed * dt;
   if (p.boostTime > 0) p.boostTime -= dt;
   if (p.shieldTime > 0) p.shieldTime -= dt;
@@ -253,10 +262,19 @@ export function stepRace(race, input, dt) {
     if (ban.age > 45) { race.bananas.splice(i, 1); continue; }
     for (const r of race.racers) {
       if (r === ban.owner && ban.age < 1.5) continue;
-      // Compare along the loop, lap-aware.
+      // Compare along the loop, lap-aware, with a swept segment test:
+      // at boost speed a kart moves ~274 units per step, wider than
+      // the old ±110 point window, so bananas were tunnelled through
+      // ~30% of the time. The banana counts as hit when this step's
+      // prevTotal->total path crosses it (within the same tolerance).
       const lapBase = Math.floor(r.total / trackLen) * trackLen;
+      const banPos = ((ban.total % trackLen) + trackLen) % trackLen;
+      const tol = SEG_LEN * 0.55;
+      const lo = Math.min(r.prevTotal ?? r.total, r.total) - tol;
+      const hi = Math.max(r.prevTotal ?? r.total, r.total) + tol;
       for (const base of [lapBase - trackLen, lapBase, lapBase + trackLen]) {
-        if (Math.abs(r.total - (base + ((ban.total % trackLen) + trackLen) % trackLen)) < SEG_LEN * 0.55
+        const target = base + banPos;
+        if (target >= lo && target <= hi
           && Math.abs(r.x - ban.x) < 0.3 && r.speed > MAX_SPEED * 0.12) {
           if (hitHazard(race, r)) race.bananas.splice(i, 1);
           break;
@@ -329,6 +347,7 @@ function stepAi(race, r, dt) {
   r.steerVis = clamp((lineX - r.x) * 1.6, -1, 1);
   r.x += clamp(lineX - r.x, -steerRate * dt, steerRate * dt);
   r.drift = Math.abs(ahead.curve) > 1.7 && r.speed > MAX_SPEED * 0.55 ? Math.sign(ahead.curve) : 0;
+  r.prevTotal = r.total;
   r.total += r.speed * dt;
   if (r.total > trackLen * LAPS && !r.finished) {
     // Lap bookkeeping for AI finish is handled in the lap pass; this

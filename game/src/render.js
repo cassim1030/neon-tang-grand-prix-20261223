@@ -434,18 +434,25 @@ export class Renderer {
     ctx.font = `900 ${40 * ui}px system-ui, sans-serif`;
     ctx.shadowColor = 'rgba(0,0,0,0.7)';
     ctx.shadowBlur = 8;
-    const touchLift = view.touch ? (narrow ? 216 : 168) : 96;
+    // Touch lifts clear the button clusters with margin at both
+    // phone shapes: portrait 390x844 buttons start y=706, landscape
+    // 844x390 buttons start y=308 (ui=0.542 in both). Portrait speed
+    // top ~660 / item bottom ~636; landscape speed top ~265 / item
+    // bottom ~247 — zero overlap with buttons or each other.
+    const touchLift = view.touch ? (narrow ? 340 : 230) : 96;
     ctx.fillText(`${speedKmh}`, w - 58 * ui, h - touchLift * ui);
     ctx.font = `700 ${15 * ui}px system-ui, sans-serif`;
     ctx.fillText('km/h', w - 16, h - (touchLift - 18) * ui);
     ctx.shadowBlur = 0;
     ctx.textAlign = 'left';
-    this.drawItemSlot(race, w - 92 * ui, h - (view.touch ? (narrow ? 306 : 252) : 180) * ui, 76 * ui, zh);
+    this.drawItemSlot(race, w - 92 * ui, h - (view.touch ? (narrow ? 460 : 340) : 180) * ui, 76 * ui, zh);
 
     // Drift charge bar, bottom-left.
     if (p.drift || p.driftTier > 0) {
       const bw = 190 * ui;
-      const by = h - (view.touch ? 150 : 64) * ui;
+      // Clear the left touch buttons too (portrait top y=706,
+      // landscape top y=308 at ui=0.542).
+      const by = h - (view.touch ? (narrow ? 300 : 210) : 64) * ui;
       this.hudPanel(14, by, bw + 24, 44 * ui);
       ctx.fillStyle = PALETTE.hero;
       ctx.font = `800 ${14 * ui}px system-ui, "Noto Sans TC", sans-serif`;

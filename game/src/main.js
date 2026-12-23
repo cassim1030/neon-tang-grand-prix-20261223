@@ -54,6 +54,7 @@ const status = el('status');
 
 function applyLang() {
   document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+  document.title = lang === 'zh' ? '霓虹唐城大獎賽 NEON TANG GRAND PRIX' : 'Neon Tang Grand Prix';
   document.querySelectorAll('[data-zh]').forEach((node) => {
     node.textContent = lang === 'zh' ? node.dataset.zh : node.dataset.en;
   });
@@ -121,7 +122,7 @@ function finishToPodium() {
   el('podiumTitle').textContent = pos === 1
     ? (zh ? '🏆 冠軍!衝線第一!' : '🏆 Champion! First across!')
     : pos <= 3
-      ? (zh ? `🥉 第 ${pos} 名,站上頒獎台!` : `🥉 P${pos} — on the podium!`)
+      ? (zh ? `${pos === 2 ? '🥈' : '🥉'} 第 ${pos} 名,站上頒獎台!` : `${pos === 2 ? '🥈' : '🥉'} P${pos} — on the podium!`)
       : (zh ? `第 ${pos} 名完賽` : `Finished P${pos}`);
   const laps = race.player.lapTimes;
   const best = laps.length ? Math.min(...laps) : null;
@@ -176,10 +177,20 @@ function handleEvents(events) {
   }
 }
 
+// Opening the manual mid-race pauses first, so reading the rules
+// never costs a crash.
+function openHelp() {
+  if (screen === 'racing') togglePause(true);
+  howScreen.classList.remove('hidden');
+}
+
 const input = new KartInput(canvas, touchControls, {
   onPause: () => { if (screen === 'racing' || screen === 'paused') togglePause(); },
   onMute: toggleMute,
-  onHelp: () => howScreen.classList.toggle('hidden'),
+  onHelp: () => {
+    if (howScreen.classList.contains('hidden')) openHelp();
+    else howScreen.classList.add('hidden');
+  },
   onBlur: () => { if (screen === 'racing') togglePause(true); },
 });
 document.addEventListener('visibilitychange', () => {
@@ -187,8 +198,8 @@ document.addEventListener('visibilitychange', () => {
 });
 
 el('startBtn').addEventListener('click', () => { audio.click(); startRace(); });
-el('howBtn').addEventListener('click', () => { audio.ensure(); audio.click(); howScreen.classList.remove('hidden'); });
-el('helpBtn').addEventListener('click', () => { audio.ensure(); audio.click(); howScreen.classList.remove('hidden'); });
+el('howBtn').addEventListener('click', () => { audio.ensure(); audio.click(); openHelp(); });
+el('helpBtn').addEventListener('click', () => { audio.ensure(); audio.click(); openHelp(); });
 el('howCloseBtn').addEventListener('click', () => { audio.click(); howScreen.classList.add('hidden'); });
 el('langBtn').addEventListener('click', () => {
   lang = lang === 'zh' ? 'en' : 'zh';

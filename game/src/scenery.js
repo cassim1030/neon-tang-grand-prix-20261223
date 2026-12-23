@@ -40,8 +40,11 @@ export function drawBackground(ctx, w, h, skyOffset, hillOffset, time) {
   }
   ctx.globalAlpha = 1;
 
-  // Moon with halo, drifting slowly against the sky layer.
-  const moonX = w * 0.72 - (skyOffset * 0.05 % w);
+  // Moon with halo, drifting slowly against the sky layer. Wrapped
+  // with a positive modulo so long races never slide it off-screen
+  // for good; it re-enters from the right.
+  const wrapX = (x, period) => ((x % period) + period) % period;
+  const moonX = wrapX(w * 0.87 - skyOffset * 0.05, w * 1.3) - w * 0.15;
   const moonY = h * 0.13 + hillOffset * 0.1;
   const halo = ctx.createRadialGradient(moonX, moonY, 8, moonX, moonY, h * 0.22);
   halo.addColorStop(0, 'rgba(255,245,228,0.5)');
@@ -54,8 +57,9 @@ export function drawBackground(ctx, w, h, skyOffset, hillOffset, time) {
   ctx.beginPath(); ctx.arc(moonX - h * 0.015, moonY - h * 0.01, h * 0.012, 0, Math.PI * 2); ctx.fill();
   ctx.beginPath(); ctx.arc(moonX + h * 0.018, moonY + h * 0.016, h * 0.009, 0, Math.PI * 2); ctx.fill();
 
-  drawPagoda(ctx, w * 0.74 - (skyOffset * 0.18 % (w * 1.4)), horizon, h * 0.46, time);
-  drawPagoda(ctx, w * 0.16 - (skyOffset * 0.18 % (w * 1.4)) + w * 0.9, horizon, h * 0.3, time);
+  // Both pagodas wrap on the same 1.4w period, keeping their spacing.
+  drawPagoda(ctx, wrapX(w * 0.94 - skyOffset * 0.18, w * 1.4) - w * 0.2, horizon, h * 0.46, time);
+  drawPagoda(ctx, wrapX(w * 1.26 - skyOffset * 0.18, w * 1.4) - w * 0.2, horizon, h * 0.3, time);
 
   // Distant rooftops with warm windows and lantern dots.
   const base = horizon + hillOffset * 0.35;
