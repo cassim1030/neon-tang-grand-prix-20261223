@@ -172,7 +172,8 @@ export function drawRoadside(ctx, kind, x, y, size, opts = {}) {
   if (size < 3) return;
   ctx.save();
   ctx.translate(x, y);
-  if (opts.flip) ctx.scale(-1, 1);
+  // Never mirror text-bearing signs (would render reversed glyphs).
+  if (opts.flip && kind !== 'neon-sign') ctx.scale(-1, 1);
   const s = size / 100;
   if (kind === 'lantern') drawLanternPost(ctx, s, opts.time || 0);
   else if (kind === 'neon-sign') drawNeonSign(ctx, s, opts.seed || 0, opts.time || 0);
