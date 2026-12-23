@@ -1,8 +1,10 @@
 // Chibi kart art matching the approved concept (style 3, Q-version
 // mobile): glossy 3D rear-view sprites derived from the concept art
 // (assets/kart-<id>.webp, magenta-keyed, clean alpha) — cream big-head
-// shark in a red race suit/red kart, panda, fox, orange cat and four
-// more rivals. The procedural painter below stays as a fallback until
+// shark in a red race suit/red kart; the seven AI rivals are only the
+// concept art's panda, fox and orange cat in kart-colour/accessory
+// variants (no invented species). The procedural painter below stays
+// as a fallback until
 // each sprite image has loaded, so the game never shows a hole.
 
 export const RACER_LOOKS = [
@@ -10,10 +12,10 @@ export const RACER_LOOKS = [
   { id: 'panda',   name: '熊貓', nameEn: 'Panda',   kart: '#00B8A9', kartDark: '#00796B', suit: '#1D2D44', head: '#FFF5E4', ear: 'round', accent: '#0B0F19' },
   { id: 'fox',     name: '狐狸', nameEn: 'Fox',     kart: '#7B2CBF', kartDark: '#4A148C', suit: '#FF8FAB', head: '#FF9E4F', ear: 'point', accent: '#FF8FAB', scarf: '#FF5D8F' },
   { id: 'cat',     name: '橘貓', nameEn: 'Cat',     kart: '#FFC300', kartDark: '#C77D00', suit: '#1D2D44', head: '#FFB35C', ear: 'point', accent: '#E63946' },
-  { id: 'penguin', name: '企鵝', nameEn: 'Penguin', kart: '#4361EE', kartDark: '#2B2D8F', suit: '#FFF5E4', head: '#1D2D44', ear: 'none',  accent: '#FFC300' },
-  { id: 'frog',    name: '青蛙', nameEn: 'Frog',    kart: '#2EC4B6', kartDark: '#147D73', suit: '#FFF5E4', head: '#7BC950', ear: 'eyes',  accent: '#E63946' },
-  { id: 'bear',    name: '棕熊', nameEn: 'Bear',    kart: '#F4845F', kartDark: '#B44A2B', suit: '#1D2D44', head: '#B08968', ear: 'round', accent: '#FFF5E4' },
-  { id: 'tiger',   name: '老虎', nameEn: 'Tiger',   kart: '#FF7B00', kartDark: '#B44A00', suit: '#0B0F19', head: '#FFB35C', ear: 'round', accent: '#0B0F19' },
+  { id: 'panda2',  name: '熊貓·藍', nameEn: 'Panda Blue',  kart: '#2563EB', kartDark: '#1E3A8A', suit: '#1D2D44', head: '#FFF5E4', ear: 'round', accent: '#E63946', species: 'panda' },
+  { id: 'fox2',    name: '狐狸·青', nameEn: 'Fox Jade',    kart: '#0E7C6B', kartDark: '#064E42', suit: '#7DD3FC', head: '#FF9E4F', ear: 'point', accent: '#FFC300', scarf: '#38BDF8', species: 'fox' },
+  { id: 'cat2',    name: '橘貓·紫', nameEn: 'Cat Violet',  kart: '#9333EA', kartDark: '#581C87', suit: '#1D2D44', head: '#FFB35C', ear: 'point', accent: '#FF5D8F', species: 'cat' },
+  { id: 'fox3',    name: '狐狸·粉', nameEn: 'Fox Coral',   kart: '#FB7185', kartDark: '#BE123C', suit: '#34D399', head: '#FF9E4F', ear: 'point', accent: '#FFF5E4', scarf: '#10B981', species: 'fox' },
 ];
 
 const spriteImgs = {};
@@ -71,7 +73,7 @@ function drawHead(ctx, look, cx, cy, r, steer) {
     ctx.quadraticCurveTo(-r * 0.95, r * 0.62, -r * 0.8, r * 0.45);
     ctx.closePath(); ctx.fill();
   } else if (look.ear === 'round') {
-    const earCol = look.id === 'panda' ? '#0B0F19' : look.head;
+    const earCol = (look.species || look.id) === 'panda' ? '#0B0F19' : look.head;
     ctx.fillStyle = earCol;
     for (const s of [-1, 1]) {
       ctx.beginPath(); ctx.arc(s * r * 0.72, -r * 0.72, r * 0.34, 0, Math.PI * 2); ctx.fill();
@@ -132,12 +134,12 @@ function drawHead(ctx, look, cx, cy, r, steer) {
     ctx.lineTo(-r * 0.95, r * 1.45);
     ctx.lineTo(-r * 0.25, r * 1.25);
     ctx.closePath(); ctx.fill();
-  } else if (look.id === 'panda') {
+  } else if ((look.species || look.id) === 'panda') {
     ctx.fillStyle = '#00B8A9'; // jade helmet stripe
     ctx.beginPath();
     ctx.ellipse(0, -r * 0.55, r * 0.55, r * 0.34, 0, Math.PI, Math.PI * 2);
     ctx.fill();
-  } else if (look.id === 'cat' || look.id === 'tiger') {
+  } else if ((look.species || look.id) === 'cat') {
     ctx.strokeStyle = 'rgba(11,15,25,0.55)';
     ctx.lineWidth = Math.max(1.2, r * 0.09);
     ctx.lineCap = 'round';
@@ -147,17 +149,12 @@ function drawHead(ctx, look, cx, cy, r, steer) {
       ctx.lineTo(dx * r * 1.15, -r * 0.45);
       ctx.stroke();
     }
-    if (look.id === 'cat') { // red-black cap like the concept cat
+    if ((look.species || look.id) === 'cat') { // cap like the concept cat
       ctx.fillStyle = '#E63946';
       ctx.beginPath();
       ctx.ellipse(r * 0.42, -r * 0.62, r * 0.42, r * 0.3, 0.5, 0, Math.PI * 2);
       ctx.fill();
     }
-  } else if (look.id === 'penguin') {
-    ctx.fillStyle = '#FFF5E4';
-    ctx.beginPath();
-    ctx.ellipse(0, r * 0.35, r * 0.62, r * 0.5, 0, 0, Math.PI * 2);
-    ctx.fill();
   }
   ctx.restore();
 }
