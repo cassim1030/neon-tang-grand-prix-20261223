@@ -1,10 +1,9 @@
-// Procedural chibi kart art, redrawn from the approved concept
-// (style 3, Q-version mobile): cream big-head shark in a red race suit
-// driving a red kart with a big spoiler, shark-tooth side skirts and
-// red-ring wheels; panda in a jade kart, fox in a purple kart with a
-// pink scarf, orange cat in a yellow kart. Rectangular concept crops
-// are never shipped as sprites — every kart is drawn clean here so it
-// scales from the starting grid to the foreground without holes.
+// Chibi kart art matching the approved concept (style 3, Q-version
+// mobile): glossy 3D rear-view sprites derived from the concept art
+// (assets/kart-<id>.webp, magenta-keyed, clean alpha) — cream big-head
+// shark in a red race suit/red kart, panda, fox, orange cat and four
+// more rivals. The procedural painter below stays as a fallback until
+// each sprite image has loaded, so the game never shows a hole.
 
 export const RACER_LOOKS = [
   { id: 'shark',   name: '鯊魚', nameEn: 'Shark',   kart: '#E63946', kartDark: '#A41623', suit: '#E63946', head: '#FFF5E4', ear: 'fin',   accent: '#00F5D4' },
@@ -16,6 +15,15 @@ export const RACER_LOOKS = [
   { id: 'bear',    name: '棕熊', nameEn: 'Bear',    kart: '#F4845F', kartDark: '#B44A2B', suit: '#1D2D44', head: '#B08968', ear: 'round', accent: '#FFF5E4' },
   { id: 'tiger',   name: '老虎', nameEn: 'Tiger',   kart: '#FF7B00', kartDark: '#B44A00', suit: '#0B0F19', head: '#FFB35C', ear: 'round', accent: '#0B0F19' },
 ];
+
+const spriteImgs = {};
+if (typeof Image !== 'undefined') {
+  for (const look of RACER_LOOKS) {
+    const img = new Image();
+    img.src = `assets/kart-${look.id}.webp`;
+    spriteImgs[look.id] = img;
+  }
+}
 
 function rr(ctx, x, y, w, h, r) {
   const rad = Math.min(r, w / 2, h / 2);
@@ -165,7 +173,7 @@ export function shade(hex, amt) {
 // Draw one kart from behind. (x, y) is the ground contact centre,
 // w the kart width in pixels. opts: steer -1..1, drift -1..1,
 // boost 0..1, spin radians, bob pixels, shield bool, player bool.
-export function drawKart(ctx, look, x, y, w, opts = {}) {
+function drawKartProcedural(ctx, look, x, y, w, opts = {}) {
   const steer = opts.steer || 0;
   const drift = opts.drift || 0;
   const h = w * 0.94;
@@ -301,6 +309,59 @@ export function drawKart(ctx, look, x, y, w, opts = {}) {
     ctx.fillStyle = 'rgba(0,245,212,0.13)';
     ctx.beginPath();
     ctx.ellipse(0, -52 * u, 58 * u, 56 * u, 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// Sprite-first kart drawing: concept-derived glossy sprite with wet
+// reflection, contact shadow, boost flames and shield ring painted
+// around it; procedural fallback while the image loads.
+export function drawKart(ctx, look, x, y, w, opts = {}) {
+  const img = spriteImgs[look.id];
+  if (!img || !img.complete || !img.naturalWidth) {
+    drawKartProcedural(ctx, look, x, y, w, opts);
+    return;
+  }
+  const steer = opts.steer || 0;
+  const drift = opts.drift || 0;
+  ctx.save();
+  ctx.translate(x, y + (opts.bob || 0));
+  if (opts.spin) ctx.rotate(opts.spin);
+  ctx.rotate(drift * 0.14 + steer * 0.025);
+  // Wet-road reflection smear + contact shadow.
+  const refl = ctx.createLinearGradient(0, 0, 0, w * 0.3);
+  refl.addColorStop(0, hexA(look.kart, 0.38));
+  refl.addColorStop(1, hexA(look.kart, 0));
+  ctx.fillStyle = refl;
+  ctx.beginPath(); ctx.ellipse(0, w * 0.09, w * 0.52, w * 0.17, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,0.5)';
+  ctx.beginPath(); ctx.ellipse(0, 0, w * 0.5, w * 0.075, 0, 0, Math.PI * 2); ctx.fill();
+  // Boost flames behind the exhausts.
+  if (opts.boost > 0) {
+    for (const s of [-1, 1]) {
+      const fl = w * (0.16 + opts.boost * 0.3);
+      const fg = ctx.createLinearGradient(0, -w * 0.08, 0, -w * 0.08 + fl);
+      fg.addColorStop(0, '#FFF5E4');
+      fg.addColorStop(0.35, '#00F5D4');
+      fg.addColorStop(1, 'rgba(0,245,212,0)');
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      ctx.moveTo(s * w * 0.13 - w * 0.045, -w * 0.07);
+      ctx.quadraticCurveTo(s * w * 0.13, -w * 0.07 + fl, s * w * 0.13 + w * 0.045, -w * 0.07);
+      ctx.closePath(); ctx.fill();
+    }
+  }
+  // Fit sprite into w x 1.02w box, ground-aligned, aspect preserved.
+  const scale = Math.min(w / img.naturalWidth, (w * 1.02) / img.naturalHeight);
+  const dw = img.naturalWidth * scale;
+  const dh = img.naturalHeight * scale;
+  ctx.drawImage(img, -dw / 2 + steer * w * 0.02, -dh, dw, dh);
+  if (opts.shield) {
+    ctx.strokeStyle = 'rgba(0,245,212,0.85)';
+    ctx.lineWidth = Math.max(1.5, w * 0.012);
+    ctx.fillStyle = 'rgba(0,245,212,0.13)';
+    ctx.beginPath(); ctx.ellipse(0, -dh * 0.5, w * 0.58, dh * 0.56, 0, 0, Math.PI * 2);
     ctx.fill(); ctx.stroke();
   }
   ctx.restore();

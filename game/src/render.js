@@ -1,8 +1,9 @@
 // Pseudo-3D segment-projection renderer: wet neon street, lantern
 // roadside, rival karts on the grid, item boxes, HUD with lap counter
-// and minimap. Painter's algorithm far-to-near; no images loaded —
-// every sprite is procedural (kart-art.js / scenery.js), so the game
-// runs offline from static files with zero network requests.
+// and minimap. Painter's algorithm far-to-near; kart sprites and the
+// Tang-street panorama are concept-derived local assets (kart-art.js /
+// scenery.js, procedural fallback while loading), so the game runs
+// offline from static files with zero network requests.
 
 import { SEG_LEN, RUMBLE, TRACK_WIDTH, LAPS, PALETTE, segmentAt, minimapPoints, clamp } from './track.js';
 import { drawKart, hexA } from './kart-art.js';
@@ -160,6 +161,9 @@ export class Renderer {
       // Start/finish arch spans the road at segment 0.
       if (seg.index === 0) drawArch(ctx, sx, sy, roadW * 2.75, view.time);
       for (const spr of seg.sprites) {
+        // Panorama backdrop carries buildings/cherry blossom now;
+        // flat procedural versions would clash with the concept art.
+        if (spr.kind === 'building' || spr.kind === 'cherry') continue;
         const spriteScale = scale * TRACK_WIDTH * (w / 2) / TRACK_WIDTH;
         const destX = sx + (scale * spr.x * TRACK_WIDTH * w) / 2;
         const kindScale = { building: 1.3, lantern: 0.6, 'neon-sign': 0.72, lion: 0.52, cherry: 0.62 }[spr.kind] || 0.7;
@@ -259,12 +263,15 @@ export class Renderer {
           rowAlt ? PALETTE.hero : '#0B0F19');
       }
     }
-    // Lantern-light sheen pooling on the asphalt.
-    if (seg.index % 4 === 0 && p1.y - p2.y > 3) {
+    // Wet-road reflections: lantern red pooling at the kerbs, jade
+    // neon streaks near the edges, pale sky sheen down the middle.
+    if (p1.y - p2.y > 2) {
       const sheen = ctx.createLinearGradient(p1.x - p1.w, 0, p1.x + p1.w, 0);
-      sheen.addColorStop(0, 'rgba(255,120,70,0.20)');
-      sheen.addColorStop(0.5, 'rgba(255,120,70,0)');
-      sheen.addColorStop(1, 'rgba(0,245,212,0.16)');
+      sheen.addColorStop(0, 'rgba(255,90,60,0.30)');
+      sheen.addColorStop(0.22, 'rgba(0,245,212,0.13)');
+      sheen.addColorStop(0.5, 'rgba(160,200,255,0.10)');
+      sheen.addColorStop(0.78, 'rgba(0,245,212,0.13)');
+      sheen.addColorStop(1, 'rgba(255,90,60,0.30)');
       ctx.fillStyle = sheen;
       ctx.fillRect(p1.x - p1.w, p2.y, p1.w * 2, p1.y - p2.y);
     }

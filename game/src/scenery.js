@@ -20,8 +20,37 @@ function rr(ctx, x, y, w, h, r) {
 // Layered night sky with parallax: sky gradient, stars, moon, pagoda
 // silhouette, distant lantern-lit rooftops. skyOffset/ hillOffset are
 // accumulated from curves and elevation by the renderer.
+const bgImg = typeof Image !== 'undefined' ? new Image() : null;
+if (bgImg) bgImg.src = 'assets/bg-street.webp';
+
 export function drawBackground(ctx, w, h, skyOffset, hillOffset, time) {
   const horizon = h * 0.52;
+  // Concept-derived Tang street panorama (lanterns, jade neon signs,
+  // paifang, pagoda, moon, cherry blossom) with slow parallax wrap;
+  // procedural sky below remains the loading fallback.
+  if (bgImg && bgImg.complete && bgImg.naturalWidth) {
+    const scale = Math.max(w / bgImg.naturalWidth, (h * 0.72) / bgImg.naturalHeight) * 1.12;
+    const dw = bgImg.naturalWidth * scale;
+    const dh = bgImg.naturalHeight * scale;
+    const bottom = horizon + h * 0.1 + hillOffset * 0.2;
+    const off = ((skyOffset * 0.55) % dw + dw) % dw;
+    // Plain tiled wrap (no mirroring, so neon sign text never reads
+    // reversed); the horizon fade hides the tile seam.
+    for (let bx = -off; bx < w; bx += dw) {
+      ctx.drawImage(bgImg, bx, bottom - dh, dw, dh);
+    }
+    const fade = ctx.createLinearGradient(0, horizon - h * 0.06, 0, horizon + h * 0.16);
+    fade.addColorStop(0, 'rgba(11,15,25,0)');
+    fade.addColorStop(1, 'rgba(11,15,25,0.92)');
+    ctx.fillStyle = fade;
+    ctx.fillRect(0, horizon - h * 0.06, w, h * 0.22);
+    const gnd = ctx.createLinearGradient(0, horizon, 0, h);
+    gnd.addColorStop(0, '#132238');
+    gnd.addColorStop(1, PALETTE.ground);
+    ctx.fillStyle = gnd;
+    ctx.fillRect(0, horizon + h * 0.1, w, h - horizon);
+    return;
+  }
   const sky = ctx.createLinearGradient(0, 0, 0, horizon * 1.15);
   sky.addColorStop(0, '#070d24');
   sky.addColorStop(0.55, PALETTE.mid);
